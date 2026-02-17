@@ -216,8 +216,8 @@ class _SignupScreenState extends State<SignupScreen> {
                       if (_formKey.currentState!.validate()) {
                         
                         // 1. Logic ผ่านแล้ว ทำงานต่างๆ (เช่น ส่ง API)
-                        print("Validation Passed!");
-                        print("Age: ${_calculateAge(_selectedDate!)}");
+                        debugPrint("Validation Passed!");
+                        debugPrint("Age: ${_calculateAge(_selectedDate!)}");
 
                         // 2. แสดง Feedback ให้ผู้ใช้เห็น
                         ScaffoldMessenger.of(context).showSnackBar(

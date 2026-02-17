@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 import 'screen/signin.dart'; // ดึงหน้า Login มาเป็นหน้าแรก
+import 'package:firebase_core/firebase_core.dart'; // เพิ่มบรรทัดนี้
+import 'firebase_options.dart';
 
-void main() {
+void main()  async{
+
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // 2. สั่งให้แอปเชื่อมต่อกับ Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const MyApp());
 }
 

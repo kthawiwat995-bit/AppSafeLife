@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1048293775623",
+    "project_id": "appsafelife-f7bc5",
+    "storage_bucket": "appsafelife-f7bc5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1048293775623:android:2fb362bf2a504903ca0da2",
+        "android_client_info": {
+          "package_name": "com.example.appsafelife"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAS9lnIRSNb7M97HIhR0Hy77KP944eyRVs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -12,6 +12,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _nameController = TextEditingController(text: "John Doe");
   final _emailController = TextEditingController(text: "johndoe@gmail.com");
   final _phoneController = TextEditingController(text: "+66 123456789");
+  final TextEditingController _passController = TextEditingController();
+  final TextEditingController _confirmController = TextEditingController();
+
+  @override
+  void dispose() {
+    _passController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +85,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
                 child: const Text("SAVE", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               ),
+            ),
+            const SizedBox(height: 20),
+            // 4. ปุ่ม Change Password
+            ElevatedButton(
+              onPressed: () {
+                _showChangePasswordSheet(context);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.grey,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text("Change Password", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
             )
           ],
         ),
@@ -96,6 +117,47 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           filled: true,
           fillColor: Theme.of(context).cardColor,
         ),
+      ),
+    );
+  }
+
+  void _showChangePasswordSheet(BuildContext context) {
+    // remove local controller declarations here and use _passController / _confirmController
+    // if you want fresh values each time, call _passController.clear() and _confirmController.clear() before showing
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Change Password"),
+        content: Column(
+          children: [
+            TextField(controller: _passController, decoration: InputDecoration(labelText: "Password", border: OutlineInputBorder())),
+            TextField(controller: _confirmController, decoration: InputDecoration(labelText: "Confirm Password", border: OutlineInputBorder())),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              if (_passController.text == _confirmController.text) {
+                // TODO: บันทึกข้อมูลลง Database
+                Navigator.pop(context); // บันทึกเสร็จแล้วปิดหน้านี้
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Password Updated!")),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Passwords do not match!")),
+                );
+              }
+            },
+            child: const Text("SAVE"),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: const Text("CANCEL"),
+          ),
+        ],
       ),
     );
   }

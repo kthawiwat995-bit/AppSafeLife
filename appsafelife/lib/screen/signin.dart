@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'signup.dart'; // เรียกใช้หน้า Signup
 import 'home.dart';   // เรียกใช้หน้า Home
+import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -13,7 +14,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _rememberMe = true;
   // ตัวควบคุมช่องกรอกชื่อ
   final _usernameController = TextEditingController();
-  final _passwordController = TextEditingController(); // เพิ่มตัวคุมรหัสผ่าน
+  final _passwordController = TextEditingController();
+  bool _isLoading = false;
 
   // เช็คโหมดมืด/สว่าง เพื่อปรับสี
   bool isDarkMode(BuildContext context) => 
@@ -52,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
               TextFormField(
                 controller: _usernameController,
                 decoration: InputDecoration(
-                  labelText: 'Username / Email',
+                  labelText: 'Email',
                   prefixIcon: const Icon(Icons.person_outline),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
@@ -100,24 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 height: 55,
                 child: ElevatedButton(
                   onPressed: () {
-                    // --- ตรวจสอบเงื่อนไข ---
-                    if (_usernameController.text.isNotEmpty && _passwordController.text.isNotEmpty) {
-                      // เปลี่ยนหน้าไป Home และส่งชื่อผู้ใช้ไปด้วย
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => HomeScreen(username: _usernameController.text),
-                        ),
-                      );
-                    } else {
-                      // แจ้งเตือนถ้าลืมกรอก
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("กรุณากรอก Username และ Password"),
-                          backgroundColor: Colors.redAccent,
-                        ),
-                      );
-                    }
+                    signIn();
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF4b68ff),
@@ -208,5 +193,47 @@ class _LoginScreenState extends State<LoginScreen> {
         size: 30,
       ),
     );
+  }
+  Future<void> signIn() async {
+    // 1. สั่งโชว์ Loading (ถ้ามีตัวแปร loading)
+    // setState(() => _isLoading = true); 
+
+    try {
+      // 2. ส่งตั๋วไปตรวจกับ Firebase (จุดสำคัญที่ขาดไป!)
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _usernameController.text.trim(), // ต้องตรงกับชื่อตัวแปร controller ของนาย
+        password: _passwordController.text.trim(),
+      );
+
+      // 3. ถ้าผ่าน: ย้ายไปหน้า Home
+      debugPrint("ล็อกอินถูกต้อง! ยินดีต้อนรับ");
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+        builder: (context) => HomeScreen(
+        username: _usernameController.text, // ส่งอีเมลที่กรอก ไปโชว์เป็นชื่อเล่นก่อน
+      ),
+    ), 
+      );
+
+    } on FirebaseAuthException catch (e) {
+      // 4. ถ้าไม่ผ่าน: ฟ้อง Error (เช่น รหัสผิด, ไม่มี user นี้)
+      String message = 'ล็อกอินล้มเหลว';
+      if (e.code == 'user-not-found') {
+        message = 'ไม่พบอีเมลนี้ในระบบ';
+      }
+      else if (e.code == 'wrong-password') {
+        message = 'รหัสผ่านไม่ถูกต้อง';
+      }
+      else if (e.code == 'invalid-email') {
+        message = 'รูปแบบอีเมลไม่ถูกต้อง';
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
+      );
+    } 
+    finally {
+    if (mounted) setState(() => _isLoading = false); }
   }
 }

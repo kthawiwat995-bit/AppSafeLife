@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'profile.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class HomeScreen extends StatefulWidget {
   final String username;
@@ -121,49 +123,59 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   // 2. ส่วนหัว (Header)
   Widget _buildHeader(bool isDark) {
-    String firstLetter = widget.username.isNotEmpty 
-        ? widget.username[0].toUpperCase() 
-        : "?";
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween, // จัดชื่อชิดซ้าย รูปชิดขวา
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // ส่วนชื่อ (ลบ Welcome back และ Column ออกแล้ว)
-          Text(
-            widget.username, 
-            style: TextStyle(
-              fontSize: 30, // ปรับให้ใหญ่ขึ้นนิดนึงเพื่อให้ดูเด่นแทน Welcome back
-              fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : Colors.black87,
+          // ส่วนชื่อ: ใช้ FutureBuilder ดึงชื่อจาก Firebase
+          Expanded( // <--- ใส่ Expanded ตรงนี้เพื่อแก้บั๊กแถบเหลืองดำล้นจอ!
+            child: FutureBuilder<DocumentSnapshot>(
+              future: FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(FirebaseAuth.instance.currentUser?.uid) // ใช้ UID ของคนที่ล็อกอินอยู่
+                  .get(),
+              builder: (context, snapshot) {
+                // ถ้าโหลดเสร็จและมีข้อมูล
+                if (snapshot.hasData && snapshot.data!.exists) {
+                  String realUsername = snapshot.data!['username'] ?? "No Name";
+                  return Text(
+                    realUsername, // <--- โชว์ Username แทนอีเมลแล้ว!
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black87,
+                    ),
+                    overflow: TextOverflow.ellipsis, // ถ้าชื่อยาวเกินจะตัดเป็น ...
+                    maxLines: 1,
+                  );
+                }
+                // ระหว่างรอโหลด หรือถ้าไม่มีข้อมูล ให้โชว์ค่าที่ส่งมาตอนแรกไปก่อน
+                return Text(
+                  "Loading...",
+                  style: TextStyle(fontSize: 24, color: Colors.grey),
+                );
+              },
             ),
           ),
 
-          // ด้านขวา: วงกลมแสดงตัวอักษรแรก (แทนรูปภาพ)
+          const SizedBox(width: 10), // เว้นระยะห่างระหว่างชื่อกับรูป
+
+          // ด้านขวา: วงกลมแสดงตัวอักษรแรก
           Container(
-            width: 50,
-            height: 50,
+            width: 50, height: 50,
             decoration: BoxDecoration(
-              color: Theme.of(context).primaryColor, // สีพื้นหลังตามธีมแอป
+              color: Theme.of(context).primaryColor,
               shape: BoxShape.circle,
               boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
-                  blurRadius: 10,
-                  offset: const Offset(0, 5),
-                )
+                BoxShadow(color: Colors.black.withOpacity(0.15), blurRadius: 10, offset: const Offset(0, 5))
               ],
-              border: Border.all(color: Colors.white, width: 2), // ขอบขาว
+              border: Border.all(color: Colors.white, width: 2),
             ),
             alignment: Alignment.center,
             child: Text(
-              firstLetter, // <--- แสดงตัวอักษรแรกตรงนี้
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              widget.username.isNotEmpty ? widget.username[0].toUpperCase() : "?",
+              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
             ),
           ),
         ],
